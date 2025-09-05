@@ -1,0 +1,41 @@
+const {
+  plugin,
+  mode,
+  config
+} = require('../lib');
+const fs = require("fs");
+const path = require("path");
+const { STICKER_DATA } = require('../config');
+const OGGY_MD = "OGGY-MD";
+
+plugin(
+  {
+    pattern: "sticker",
+    fromMe: mode,
+    desc: 'make stickers',
+    react: "🔁",
+    type : 'converter',
+  },
+  async (message, match) => {
+    if (!/image|video|webp/.test(message.mime)) return await message.send(
+      '> please reply to a sticker message'
+        );
+     if (message.reply_message.mime) {
+        let download = await message.reply_message.download();
+        return await message.sendSticker(message.jid, download, {
+          author: config.STICKER_DATA.split(/[|;,]/)[0] || OGGY_MD,
+          packname: config.STICKER_DATA.split(/[|;,]/)[1] || OGGY_MD,
+        });
+      } else if (/image|video|webp/.test(message.mime)) {
+        let download = await message.client.downloadMediaMessage(message);
+        return await message.sendSticker(message.jid, download, {
+          author: config.STICKER_DATA.split(/[|;,]/)[0] || OGGY_MD,
+          packname: config.STICKER_DATA.split(/[|;,]/)[1] || OGGY_MD,
+        });
+      } else {
+        return await message.send(
+          '```invalid meda as you replied```'
+        );
+      }
+  }
+);
